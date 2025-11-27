@@ -1,0 +1,36 @@
+name: Read Secret POC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  read-secret:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::227295996532:role/ReadSecretRole2285
+          aws-region: ap-northeast-1
+
+      - name: Read the secret
+        id: readsecret
+        run: |
+          SECRET=$(aws secretsmanager get-secret-value \
+            --secret-id testing \
+            --query SecretString \
+            --output text)
+
+          echo "Secret fetched successfully!"
+          echo "SECRET_VALUE=$SECRET" >> $GITHUB_ENV
+
+      - name: Show Secret
+        run: echo "Secret value = $SECRET_VALUE"
